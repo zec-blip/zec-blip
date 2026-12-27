@@ -1,4 +1,5 @@
 """Membuat assets/hero.svg, assets/stats.svg, dan daftar proyek di README."""
+import base64
 import datetime as dt
 import html
 import json
@@ -24,7 +25,7 @@ CSS = (".bob{animation:bob 2.8s ease-in-out infinite}@keyframes bob{50%{transfor
        "@media (prefers-reduced-motion:reduce){*{animation:none!important}.w1{opacity:1}}")
 
 
-def svg(w, h, label, body, extra_css="", bg=K):
+def svg(w, h, label, body, extra_css="", bg=None):
     back = f'<rect width="{w}" height="{h}" fill="{bg}"/><rect width="{w}" height="{h}" fill="url(#d)"/>' if bg else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
             f'aria-label="{esc(label)}"><style>text{{{FONT}}}{CSS}{extra_css}</style><defs>'
@@ -68,8 +69,9 @@ def ransom(x, y, word, size):
         ang = (-7, 5, -3, 8, -5, 3)[i % 6]
         cx, cy = x + w / 2, y - size * .36
         pts = f"{x-3},{y-sz*.86} {x+w+4},{y-sz*.93} {x+w+1},{y+sz*.12} {x-5},{y+sz*.07}"
+        out += f'<g class="lt" style="animation-delay:{i*.11:.2f}s">'
         out += (f'<g transform="rotate({ang} {cx:.0f} {cy:.0f})">' + poly(pts, R if paper != R else W, extra='transform="translate(6 6)"')
-                + poly(pts, paper, K, 3) + t(f"{cx:.0f}", y, ch, f"{sz:.0f}", ink, 'text-anchor="middle"') + '</g>')
+                + poly(pts, paper, K, 3) + t(f"{cx:.0f}", y, ch, f"{sz:.0f}", ink, 'text-anchor="middle"') + '</g></g>')
         x += w + 9
     return out
 
@@ -207,8 +209,10 @@ def hero():
     b += shard(34, 24, 150, 40, W, K) + t(52, 55, "HALO, SAYA", 27, K)
     b += ransom(40, 140, "DELANO ZECO", 50) + ransom(120, 214, "JAVIER", 56)
     b += shard(36, 244, 380, 50)
-    for i, m in enumerate(["C++ ENTHUSIAST", "BELAJAR CYBERSECURITY", "REVERSE ENGINEERING"], 1):
-        b += t(62, 279, m, 25, W, f'class="w w{i}"')
+    b += typing(62, 279, ["C++ ENTHUSIAST", "BELAJAR CYBERSECURITY", "REVERSE ENGINEERING"])
+    b += shard(44, 301, 392, 28, W, K) + t(62, 322, "PELAJAR SMAN 1 PEKALONGAN, NGODING SEJAK 2025", 17, K)
+    for i, (y, d) in enumerate(((30, 0), (110, 1.7), (205, 3.1))):
+        b += f'<g class="zip" style="animation-delay:{d}s">{poly(f"-260,{y+8} -20,{y} -40,{y+7}", W)}</g>'
     b += '<ellipse cx="682" cy="310" rx="120" ry="13" fill="#000" opacity=".55"/>'
     b += star(505, 62, 24) + star(530, 262, 17, R) + star(800, 38, 20) + person()
     return svg(840, 330, "Delano Zeco Javier, C++ enthusiast", b)
@@ -221,14 +225,16 @@ def title(text):
 
 
 def panels(label, items):
-    b = rays(420, 90, 22) + f'<g filter="url(#torn)">{poly("-20,24 860,4 860,176 -20,196", K)}</g>'
+    b = ''
     for i, (head_, a, c) in enumerate(items):
         x, y = 18 + i * 204, 40 if i % 2 == 0 else 26
         paper, ink = (W, K) if i % 2 == 0 else (R, W)
+        b += f'<g class="flo" style="animation-delay:{i*.35}s">'
         b += shard(x, y, 176, 132, paper, K if i % 2 == 0 else W, R if i % 2 == 0 else W)
         b += shard(x + 8, y + 12, 148, 42, K, W, K) + t(x + 90, y + 43, head_, 23, W, 'text-anchor="middle"')
-        b += t(x + 92, y + 86, a, 18, ink, 'text-anchor="middle"') + t(x + 92, y + 111, c, 18, ink, 'text-anchor="middle"')
-    return svg(840, 196, label, b)
+        b += t(x + 92, y + 86, a, 18, ink, 'text-anchor="middle"') + t(x + 92, y + 111, c, 18, ink, 'text-anchor="middle"') + '</g>'
+    b += f'<path d="M20 186H820" stroke="{R}" stroke-width="5" stroke-dasharray="18 10" class="dash"/>' + f'<g class="run">{star(20, 186, 13)}</g>'
+    return svg(840, 204, label, b)
 
 
 def tags(label, words):
@@ -244,31 +250,123 @@ def tags(label, words):
 
 
 def footer():
-    b = ('<rect width="840" height="170" fill="url(#sky)"/>' + rays(420, 190, 26) + '<circle cx="420" cy="170" r="200" fill="url(#sun)"/>'
-         + city(162, 11) + foliage(172, 3)) + shard(170, 18, 480, 56)
-    b += t(415, 57, "TERIMA KASIH SUDAH MAMPIR", 27, W, 'text-anchor="middle"')
-    b += star(100, 46, 26) + star(740, 46, 26)
-    return svg(840, 170, "Sampai jumpa di commit berikutnya", b)
+    b = city(112, 11) + foliage(122, 3)
+    b += star(120, 30, 16) + star(420, 22, 24, R) + star(720, 34, 16)
+    return svg(840, 124, "Kota malam", b)
 
 
 TITLES = {"fokus": "FOKUS SAYA", "tools": "TOOLS",
           "aktivitas": "REKAM JEJAK", "cerita": "PERJALANAN"}
 
 
-def write_art():
-    os.makedirs("assets", exist_ok=True)
-    write("assets/hero.svg", hero())
-    for k, text in TITLES.items():
-        write(f"assets/judul-{k}.svg", title(text))
-    write("assets/fokus.svg", panels("Fokus saat ini", [
+def typing(x, y, words):
+    """Teks diketik lalu dihapus, bergantian, dengan kursor."""
+    out, css, total = "", "", 12
+    part = 100 / len(words)
+    for i, word in enumerate(words):
+        n, width = len(word), len(word) * 12.5
+        a = i * part
+        keys = (f"0%,{a:.2f}%{{K0;animation-timing-function:steps({n})}}{a+part*.4:.2f}%,{a+part*.78:.2f}%{{K1;animation-timing-function:steps({n})}}"
+                f"{a+part*.98:.2f}%,100%{{K0}}")
+        css += f"@keyframes ty{i}{{" + keys.replace("K0", "transform:scaleX(0)").replace("K1", "transform:scaleX(1)") + "}"
+        css += f"@keyframes cu{i}{{" + keys.replace("K0", "transform:translateX(0)").replace("K1", f"transform:translateX({width}px)") + "}"
+        css += f"@keyframes on{i}{{0%{{opacity:{1 if i == 0 else 0}}}{a:.2f}%{{opacity:1}}{a+part-.01:.2f}%{{opacity:0}}}}"
+        base = 1 if i == 0 else 0
+        css += (f".ty{i}{{transform:scaleX({base});transform-box:fill-box;transform-origin:left;animation:ty{i} {total}s infinite}}"
+                f".cu{i}{{animation:cu{i} {total}s infinite}}.on{i}{{opacity:{base};animation:on{i} {total}s steps(1) infinite}}")
+        out += f'<clipPath id="tc{i}"><rect class="ty{i}" x="{x}" y="{y-28}" width="{width}" height="38"/></clipPath>'
+        out += f'<g clip-path="url(#tc{i})">{t(x, y, word, 25, W, f'textLength="{width}" lengthAdjust="spacingAndGlyphs"')}</g>'
+        out += f'<g class="on{i}"><g class="cu{i}"><rect class="lamp2" x="{x+2}" y="{y-23}" width="11" height="28" fill="{R}"/></g></g>'
+    return f"<style>{css}</style>" + out
+
+
+def marquee(words):
+    """Dua baris label tools yang berjalan berlawanan arah."""
+    b, css = "", ""
+    for row, group in enumerate((words[:10], words[10:])):
+        x, items = 0, ""
+        for i, word in enumerate(group):
+            w = 40 + len(word) * 12
+            paper, ink = [(W, K), (K, W), (R, W)][(i + row) % 3]
+            items += shard(x, 14 + row * 66, w, 44, paper, W if paper == K else K, W if paper == R else R)
+            items += t(x + w / 2 + 5, 45 + row * 66, word, 22, ink, 'text-anchor="middle"')
+            x += w + 34
+        span = max(x, 880)
+        copies = items + f'<g transform="translate({span} 0)">{items}</g>'
+        ends = (f"0px", f"-{span}px") if row == 0 else (f"-{span}px", "0px")
+        css += f"@keyframes mq{row}{{from{{transform:translateX({ends[0]})}}to{{transform:translateX({ends[1]})}}}}.mq{row}{{animation:mq{row} 22s linear infinite}}"
+        b += f'<g class="mq{row}">{copies}</g>'
+    return svg(840, 148, "Tools", b, css)
+
+
+def snake(owner):
+    """Ambil animasi ular: hasil workflow sendiri, atau dari cabang output."""
+    if os.path.exists("assets/snake.svg"):
+        with open("assets/snake.svg", "rb") as f:
+            data = f.read()
+    else:
+        url = f"https://raw.githubusercontent.com/{owner}/{owner}/output/github-contribution-grid-snake-dark.svg"
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                data = r.read()
+        except OSError:
+            return None
+    text = data.decode()
+    for name, color in (("cs", "#FFFFFF"), ("cb", "#000000"), ("ce", G), ("c0", G), ("c1", "#7A0C15"),
+                        ("c2", "#B00E1A"), ("c3", "#E5101F"), ("c4", "#FF5A64")):
+        text = re.sub(rf"--{name}:[^;}}]+", f"--{name}:{color}", text)
+    data = text.encode()
+    uri = "data:image/svg+xml;base64," + base64.b64encode(data).decode()
+    return svg(840, 150, "Ular memakan grafik kontribusi", f'<image href="{uri}" x="10" y="5" width="820" height="140"/>')
+
+
+def public_user(owner):
+    """Data publik tanpa token, dipakai saat dijalankan di luar Actions."""
+    with urllib.request.urlopen(f"https://github.com/users/{owner}/contributions", timeout=30) as r:
+        page = r.read().decode()
+    ids = {i: d for d, i in re.findall(r'data-date="([\d-]+)" id="([\w-]+)"', page)}
+    counts = {ids[i]: 0 if n == "No" else int(n.replace(",", ""))
+              for i, n in re.findall(r'for="(contribution-day-component-[\d-]+)"[^>]*>(No|[\d,]+) contribution', page)}
+    weeks = {}
+    for day in sorted(counts):
+        date = dt.date.fromisoformat(day)
+        weeks.setdefault(date - dt.timedelta(date.isoweekday() % 7), []).append({"date": day, "contributionCount": counts[day]})
+    return {"contributionsCollection": {"contributionCalendar": {
+        "totalContributions": sum(counts.values()), "weeks": [{"contributionDays": v} for v in weeks.values()]}}}
+
+
+MOTION = (".lt{animation:lt 4s infinite}@keyframes lt{6%{transform:translateY(-11px)}12%{transform:translateY(0)}}"
+          ".flo{animation:flo 2.4s ease-in-out infinite alternate}@keyframes flo{to{transform:translateY(-7px)}}"
+          ".zip{animation:zip 4.5s linear infinite}@keyframes zip{0%{transform:translateX(0)}22%,100%{transform:translateX(1150px)}}"
+          ".run{animation:run 7s ease-in-out infinite alternate}@keyframes run{to{transform:translateX(800px)}}"
+          ".dash{animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-28}}"
+          ".lamp2{animation:lamp2 .7s steps(1) infinite}@keyframes lamp2{50%{opacity:0}}"
+          "@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
+
+
+def poster(user, repos, owner):
+    """Gabungkan semua bagian menjadi satu kanvas menyambung."""
+    tools = ["C++", "NEXT.JS", "REACT", "NODE.JS", "TYPESCRIPT", "JAVASCRIPT", "TAILWIND", "HTML", "CSS", "FIREBASE",
+             "SUPABASE", "MONGODB", "MYSQL", "PYTHON", "LINUX", "GIT", "GITHUB", "VS CODE", "FIGMA"]
+    parts = [hero(), title("FOKUS SAYA"), panels("Fokus", [
         ("WEB", "Next.js fullstack", "dan React"), ("KEAMANAN", "Belajar", "cybersecurity"),
-        ("DESAIN", "UI/UX dan", "design system"), ("BONGKAR", "Reverse", "engineering")]))
-    write("assets/tools.svg", tags("Tools", ["C++", "NEXT.JS", "REACT", "NODE.JS", "TYPESCRIPT", "JAVASCRIPT", "TAILWIND",
-        "HTML", "CSS", "FIREBASE", "SUPABASE", "MONGODB", "MYSQL", "PYTHON", "LINUX", "GIT", "GITHUB", "VS CODE", "FIGMA"]))
-    write("assets/cerita.svg", panels("Perjalanan belajar", [
+        ("DESAIN", "UI/UX dan", "design system"), ("BONGKAR", "Reverse", "engineering")]),
+        title("TOOLS"), marquee(tools), title("REKAM JEJAK"), stats(user, repos), snake(owner),
+        title("PERJALANAN"), panels("Perjalanan", [
         ("2025", "Mulai ngoding,", "HTML CSS JS"), ("2025", "Kenalan", "dengan React"),
-        ("2026", "Next.js, Firebase,", "desain, security"), ("SEKARANG", "Membangun", "proyek nyata")]))
-    write("assets/footer.svg", footer())
+        ("2026", "Next.js, Firebase,", "desain, security"), ("SEKARANG", "Membangun", "proyek nyata")]), footer()]
+    body, y = "", 0
+    for part in filter(None, parts):
+        h = int(re.search(r'height="(\d+)"', part).group(1))
+        body += part.replace("<svg ", f'<svg y="{y}" overflow="hidden" ', 1)
+        y += h
+    ribbon = " ".join(f"{120 if i % 2 else 720},{300 + i * 260}" for i in range((y - 300) // 260))
+    back = (f'<polyline points="{ribbon}" fill="none" stroke="{R}" stroke-width="90" opacity=".16"/>'
+            f'<rect width="840" height="{y}" fill="url(#d)" opacity=".6"/>')
+    label = ("Delano Zeco Javier, pelajar SMAN 1 Pekalongan, C++ enthusiast. Fokus: Next.js, React, cybersecurity, "
+             "UI/UX, reverse engineering. Tools: " + ", ".join(tools))
+    out = svg(840, y, label, back + body, MOTION, bg=None)
+    return out.replace("</style>", f'</style><rect width="840" height="{y}" rx="14" fill="{K}"/>', 1)
 
 
 def api(query, variables):
@@ -326,8 +424,7 @@ def stats(user, repos):
     cal = user["contributionsCollection"]["contributionCalendar"]
     weeks = cal["weeks"]
     cur, best = streaks([d for w in weeks for d in w["contributionDays"]])
-    b, css = rays(420, 60, 22), ".cell{animation:cell 4s infinite}@keyframes cell{8%{opacity:.25}16%{opacity:1}}"
-    b += f'<g filter="url(#torn)">{poly("-20,14 860,0 860,300 -20,310", K)}</g>'
+    b, css = "", ".cell{animation:cell 4s infinite}@keyframes cell{8%{opacity:.25}16%{opacity:1}}"
     for i, (n, label) in enumerate([(cal["totalContributions"], "KONTRIBUSI SETAHUN"), (cur, "STREAK SEKARANG"),
                                     (best, "STREAK TERPANJANG"), (len(repos), "PROYEK PUBLIK")]):
         x = 20 + i * 204
@@ -361,15 +458,15 @@ def write(path, content):
 
 
 if __name__ == "__main__":
-    write_art()
+    os.makedirs("assets", exist_ok=True)
     owner = os.environ.get("GITHUB_REPOSITORY_OWNER", "zec-blip")
     if os.environ.get("GITHUB_TOKEN"):
         user = api(QUERY, {"u": owner})
         repos = [r for r in user["repositories"]["nodes"] if r["name"].lower() != owner.lower()]
-        write("assets/stats.svg", stats(user, repos))
-        with open("README.md", encoding="utf-8") as f:
-            readme = f.read()
-        block = f"<!--proyek:mulai-->\n{projects(repos)}\n<!--proyek:selesai-->"
-        write("README.md", re.sub(r"<!--proyek:mulai-->.*?<!--proyek:selesai-->", lambda _: block, readme, flags=re.S))
-    elif not os.path.exists("assets/stats.svg"):
-        write("assets/stats.svg", svg(840, 90, "Statistik belum dibuat", t(32, 56, "STATISTIK MUNCUL SETELAH ACTIONS JALAN", 26)))
+    else:
+        user, repos = public_user(owner), []
+    write("assets/profile.svg", poster(user, repos, owner))
+    with open("README.md", encoding="utf-8") as f:
+        readme = f.read()
+    block = f"<!--proyek:mulai-->\n{projects(repos)}\n<!--proyek:selesai-->"
+    write("README.md", re.sub(r"<!--proyek:mulai-->.*?<!--proyek:selesai-->", lambda _: block, readme, flags=re.S))
